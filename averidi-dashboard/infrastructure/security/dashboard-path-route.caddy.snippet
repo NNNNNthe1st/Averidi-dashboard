@@ -1,0 +1,14 @@
+# Import this snippet INSIDE the existing HTTPS site block for www.averidi.com,
+# before any catch-all handle/reverse_proxy. This is an ingress-layer route only;
+# it does not change the sales website repository or its application configuration.
+#
+# Keep the Dashboard web server bound to loopback (127.0.0.1:3000) on this host.
+# Do not expose the Dashboard port publicly or trust client-supplied forwarding headers.
+(averidi_dashboard_path) {
+    @averidi_dashboard_path path /dashboard/app /dashboard/app/*
+    handle @averidi_dashboard_path {
+        reverse_proxy 127.0.0.1:3000 {
+            header_up X-Dashboard-Client-IP {remote_host}
+        }
+    }
+}
