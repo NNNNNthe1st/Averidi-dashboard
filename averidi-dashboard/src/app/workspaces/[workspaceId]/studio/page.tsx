@@ -13,7 +13,9 @@ import SalesSetup from '../../../../components/sales/SalesSetup';
 import DatasetAnalysis from '../../../../components/studio/DatasetAnalysis';
 import DashboardCanvas from '../../../../components/studio/DashboardCanvas';
 import {DASHBOARD_TEMPLATES,type DashboardTemplateKey,type DashboardConfig,type DashboardWidget} from '../../../../engines/generation/dashboard-templates';
-import AutoSetup,{type AutoSetupCategory} from '../../../../components/auto/AutoSetup';
+import MarketingSetup from '../../../../components/marketing/MarketingSetup';
+import FinanceSetup from '../../../../components/finance/FinanceSetup';
+import OperationsSetup from '../../../../components/operations/OperationsSetup';
 // Phase 1 offers four dashboard types; the others remain available to existing saved dashboards.
 const OFFERED_TEMPLATES:{key:DashboardTemplateKey;name:string;description:string}[]=[
  {key:'SALES',name:'Sales',description:'Revenue, orders, average order value, profit and top products, customers and regions.'},
@@ -21,7 +23,7 @@ const OFFERED_TEMPLATES:{key:DashboardTemplateKey;name:string;description:string
  {key:'FINANCIAL',name:'Finance',description:'Revenue, costs, profit and margins over time and by segment, product or region.'},
  {key:'OPERATIONS',name:'Operations',description:'Volumes, lead and delivery times, costs and defect rates by supplier, carrier or location.'},
 ];
-const AUTO_SETUP:Record<string,AutoSetupCategory|undefined>={MARKETING:'MARKETING',FINANCIAL:'FINANCE',OPERATIONS:'OPERATIONS'};
+
 
 type Widget=DashboardWidget;
 type Definition=DashboardConfig;
@@ -500,8 +502,10 @@ export default function DashboardStudioPage() {
     }));
   }
 
-  const autoCategory=AUTO_SETUP[(selectedTemplate as string|null)??''];
-  if(autoCategory)return <AutoSetup workspaceId={workspaceId} category={autoCategory} onExit={()=>{setSelectedTemplate(null);const url=new URL(window.location.href);url.searchParams.delete('auto');window.history.replaceState(null,'',url);openSection('create');}}/>;
+  const setupOnExit=()=>{setSelectedTemplate(null);const url=new URL(window.location.href);url.searchParams.delete('auto');window.history.replaceState(null,'',url);openSection('create');};
+  if((selectedTemplate as string|null)==='MARKETING')return <MarketingSetup workspaceId={workspaceId} onExit={setupOnExit}/>;
+  if((selectedTemplate as string|null)==='FINANCIAL')return <FinanceSetup workspaceId={workspaceId} onExit={setupOnExit}/>;
+  if((selectedTemplate as string|null)==='OPERATIONS')return <OperationsSetup workspaceId={workspaceId} onExit={setupOnExit}/>;
   if((selectedTemplate as string|null)==='SALES')return <SalesSetup workspaceId={workspaceId} onExit={()=>{setSelectedTemplate(null);const url=new URL(window.location.href);url.searchParams.delete('sales');window.history.replaceState(null,'',url);openSection('create');}}/>;
   return <main style={{maxWidth:1080,margin:"0 auto",padding:"32px 20px",fontFamily:"system-ui,sans-serif"}}>
     <header className="av-studio-header" style={{gap:16}}>
